@@ -65,7 +65,10 @@ h2 input:focus{background:rgba(255,255,255,.14);border-radius:12px}
 .spot #dark{opacity:1}.spot #beam{opacity:.55}
 .win h2,.win .done{z-index:7}
 
-#fs{position:fixed;left:50%;bottom:2.2vh;transform:translateX(-50%);padding:0 14px;font-size:16px}
+#num{position:fixed;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:0 4px;cursor:default;white-space:nowrap}#num:hover{background:#2a3060;border-color:rgba(255,255,255,.7);color:#fff}
+#num b{font-weight:400;color:#ffd25e;font-size:24px;display:inline-block;min-width:1.1em;text-align:center}
+#num button{width:38px;height:38px;border:0;border-radius:50%;background:#ffd25e;color:#2a2350;font:inherit;font-size:26px;line-height:1;cursor:pointer;padding:0}#num button:hover{background:#fff}#num button:disabled{opacity:.3;cursor:default;background:#ffd25e}
+#fs{position:fixed;left:50%;bottom:calc(2.2vh + 54px);transform:translateX(-50%);padding:0 14px;font-size:16px}
 :fullscreen #fs{display:none}
 @media(max-width:700px){h2{margin:0 10px}#fs{display:none}}
 @media(prefers-reduced-motion:reduce){.on .orn{animation:none}.lit .starg{animation:none}}
@@ -75,24 +78,29 @@ h2 input:focus{background:rgba(255,255,255,.14);border-radius:12px}
 </defs></svg>
 <main id="main"></main>
 <svg id="cord" aria-hidden="true"></svg><canvas id="fx" aria-hidden="true"></canvas><div id="dark"></div><div id="beam"></div>
-<button class="btn" id="fs">전체화면</button><span id="ruler"></span>
+<div class="btn" id="num" role="group" aria-label="오너먼트 자리 수"><button id="less" aria-label="자리 하나 빼기" title="자리 빼기">−</button><span>자리 <b id="cnt">5</b>개</span><button id="more" aria-label="자리 하나 추가" title="자리 추가">+</button></div><button class="btn" id="fs">전체화면</button><span id="ruler"></span>
 <script>{
 const $=(s,r=document)=>r.querySelector(s),KEY='xmas-tree-game';
 const COL=['#e0494a','#ffc53d','#6f9fd8','#f59a8c','#fff3cf'];
-const SLOTS=[[300,196],[246,324],[368,405],[196,552],[390,574]];
-const NAMES=['루돌프','눈사람','분홍 무늬 볼','산타','방울 리본 볼'];
+const SLOTS=[[300,196],[196,552],[390,574],[246,324],[368,405],[338,300],[262,428],[292,612],[474,608],[116,612]],MAX=SLOTS.length;let N=5;
+const NAMES=['루돌프','산타','방울 리본 볼','눈사람','분홍 무늬 볼','곰돌이','펭귄','눈꽃 볼','줄무늬 볼','별 볼'];
 let uid=0;
 const ball=(base,cap,loop,inner,over='')=>{const id='b'+uid++;return `<path d="M0-38C-12-52-5-60 0-60S12-52 0-38" fill="none" stroke="${loop}" stroke-width="3"/><rect x="-10" y="-45" width="20" height="14" rx="4" fill="${cap}"/><path d="M-4-44v11M4-44v11" stroke="#000" stroke-width="2" opacity=".14"/><clipPath id="${id}"><circle r="36"/></clipPath><circle r="36" fill="${base}"/><g clip-path="url(#${id})">${inner}<path d="M20-40A44 44 0 0 1-18 40H44V-40Z" fill="#3a1030" opacity=".1"/></g><path d="M-26-10Q-24-22-14-27" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/><circle cx="-26" cy="0" r="2.600" fill="#fff" opacity=".85"/>${over}`};
 const face=(y,c='#4a2a2a',smile=1)=>`<circle cx="-12" cy="${y}" r="3.800" fill="${c}"/><circle cx="12" cy="${y}" r="3.800" fill="${c}"/><circle cx="-10.800" cy="${y-1.4}" r="1.300" fill="#fff"/><circle cx="13.200" cy="${y-1.4}" r="1.300" fill="#fff"/><ellipse cx="-20" cy="${y+8}" rx="5.500" ry="3.800" fill="#ff8f96" opacity=".75"/><ellipse cx="20" cy="${y+8}" rx="5.500" ry="3.800" fill="#ff8f96" opacity=".75"/>${smile?`<path d="M-5 ${y+8}Q0 ${y+14} 5 ${y+8}" fill="none" stroke="${c}" stroke-width="2.600" stroke-linecap="round"/>`:''}`;
 const zig=(y,h,n)=>{let d='M-40 '+y;for(let i=1;i<=n;i++)d+=`L${-40+80*i/n} ${y+(i%2?h:0)}`;return d};
 const ORN=[
  `<g fill="none" stroke="#8a5530" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M-18-30Q-24-42-34-46M-25-39Q-34-37-38-32M18-30Q24-42 34-46M25-39Q34-37 38-32"/></g>`+ball('#d99a62','#d8433f','#ffe3a0',`<ellipse cy="20" rx="22" ry="17" fill="#f7dcb8"/>`,face(-4,'#4a2a2a',0)+`<circle cy="9" r="7.500" fill="#e5383b"/><circle cx="-2.500" cy="6.500" r="2.200" fill="#fff" opacity=".9"/><path d="M-6 21Q0 27 6 21" fill="none" stroke="#4a2a2a" stroke-width="2.600" stroke-linecap="round"/>`),
+ ball('#ffdcc4','#ffd25e','#ffe3a0',`<path d="M-40-40H40V-14Q0-26-40-14Z" fill="#e5383b"/><path d="M-40 6Q-28 2-20 8-10 1 0 7 10 1 20 8 28 2 40 6V44H-40Z" fill="#fff"/><path d="M-38-13Q0-25 38-13" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`,face(-3,'#4a2a2a',0)+`<path d="M0 9Q-14 4-17 13-8 18 0 11 8 18 17 13 14 4 0 9Z" fill="#fff" stroke="#e8dcd8" stroke-width="1.500"/><circle cy="5" r="4.800" fill="#ff8b7b"/><path d="M-4 18Q0 23 4 18Z" fill="#d8433f"/>`),
+ ball('#ffc648','#d8433f','#ff9aa0',`<path d="M-40-16Q0-6 40-16" fill="none" stroke="#fff" stroke-width="4"/><g fill="#fff"><circle cx="-18" cy="-21" r="2.400"/><circle cx="-6" cy="-19" r="2.400"/><circle cx="6" cy="-19" r="2.400"/><circle cx="18" cy="-21" r="2.400"/></g>`,face(0)+`<path d="M0 25L-15 17Q-18 25-15 33ZM0 25L15 17Q18 25 15 33Z" fill="#e5383b" stroke="#b7232c" stroke-width="1.500" stroke-linejoin="round"/><circle cy="25" r="4.500" fill="#b7232c"/>`),
  ball('#fdfdff','#ee5c62','#ff9aa0',`<path d="M-40 18Q0 32 40 18V44H-40Z" fill="#ee5c62"/><path d="M-40 26Q0 41 40 26" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 6"/>`,face(-5,'#3b3550',0)+`<path d="M-3 0Q-3-4 2-3L17 4Q4 9-1 6-4 4-3 0Z" fill="#ff9d3b"/><g fill="#3b3550"><circle cx="-9" cy="13" r="1.700"/><circle cx="-4" cy="16" r="1.700"/><circle cx="2" cy="17" r="1.700"/><circle cx="8" cy="15" r="1.700"/></g>`),
  ball('#ffb3c4','#2f7d54','#8fd6a8',`<path d="M-40-11H40V15H-40Z" fill="#2f7d54"/>${[-27,-9,9,27].map(x=>`<path d="M${x}-9L${x+7} 2 ${x} 13 ${x-7} 2Z" fill="#fff3d6"/><circle cx="${x}" cy="2" r="2.600" fill="#e5484d"/>`).join('')}<path d="${zig(-20,6,12)}M-40 -11H40M-40 15H40" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="${zig(20,6,12)}" fill="none" stroke="#e5484d" stroke-width="3" stroke-linejoin="round"/><g fill="#fff"><circle cx="-10" cy="-27" r="2"/><circle cx="0" cy="-28" r="2"/><circle cx="10" cy="-27" r="2"/></g>`),
- ball('#ffdcc4','#ffd25e','#ffe3a0',`<path d="M-40-40H40V-14Q0-26-40-14Z" fill="#e5383b"/><path d="M-40 6Q-28 2-20 8-10 1 0 7 10 1 20 8 28 2 40 6V44H-40Z" fill="#fff"/><path d="M-38-13Q0-25 38-13" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`,face(-3,'#4a2a2a',0)+`<path d="M0 9Q-14 4-17 13-8 18 0 11 8 18 17 13 14 4 0 9Z" fill="#fff" stroke="#e8dcd8" stroke-width="1.500"/><circle cy="5" r="4.800" fill="#ff8b7b"/><path d="M-4 18Q0 23 4 18Z" fill="#d8433f"/>`),
- ball('#ffc648','#d8433f','#ff9aa0',`<path d="M-40-16Q0-6 40-16" fill="none" stroke="#fff" stroke-width="4"/><g fill="#fff"><circle cx="-18" cy="-21" r="2.400"/><circle cx="-6" cy="-19" r="2.400"/><circle cx="6" cy="-19" r="2.400"/><circle cx="18" cy="-21" r="2.400"/></g>`,face(0)+`<path d="M0 25L-15 17Q-18 25-15 33ZM0 25L15 17Q18 25 15 33Z" fill="#e5383b" stroke="#b7232c" stroke-width="1.500" stroke-linejoin="round"/><circle cy="25" r="4.500" fill="#b7232c"/>`)];
-let S=[0,1].map(()=>({name:'',on:[0,0,0,0,0]})),winner=-1;
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S.length===2){S=o.S.map(t=>({name:String(t.name||'').slice(0,14),on:SLOTS.map((_,i)=>t.on[i]?1:0)}));winner=o.winner}}catch(e){}
+ `<g fill="#b97a4b"><circle cx="-25" cy="-27" r="12"/><circle cx="25" cy="-27" r="12"/></g><g fill="#f5cfa6"><circle cx="-25" cy="-27" r="6"/><circle cx="25" cy="-27" r="6"/></g>`+ball('#b97a4b','#2f7d54','#8fd6a8',`<ellipse cy="12" rx="16" ry="12" fill="#f5e0c4"/><path d="M-40 24Q0 38 40 24V44H-40Z" fill="#2f7d54"/>`,face(-4,'#3a2320',0)+`<ellipse cy="7" rx="5" ry="3.800" fill="#3a2320"/><path d="M-5 14Q0 19 5 14" fill="none" stroke="#3a2320" stroke-width="2.600" stroke-linecap="round"/>`),
+ ball('#4d6fb3','#ffd25e','#ffe3a0',`<path d="M0-10C-8-28-32-20-30 4-28 26-12 40 0 40S28 26 30 4C32-20 8-28 0-10Z" fill="#fff"/>`,face(-2,'#2b2f55',0)+`<path d="M-8 5Q0-1 8 5 0 15-8 5Z" fill="#ffa53d"/>`),
+ ball('#2f7d54','#e5383b','#ff9aa0',`<g fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round">${[0,60,120,180,240,300].map(q=>`<path transform="rotate(${q})" d="M0 0V-24M-6-21L0-14 6-21"/>`).join('')}</g><g fill="#ffd25e"><circle r="4"/>${[30,90,150,210,270,330].map(q=>`<circle transform="rotate(${q})" cy="-27" r="2.600"/>`).join('')}</g>`),
+ ball('#fff6ea','#e5383b','#ff9aa0',`<g fill="none" stroke="#e5484d" stroke-width="8">${[-44,-22,0,22,44].map(x=>`<path d="M${x+14}-42Q${x-14} 0 ${x+6} 42"/>`).join('')}</g>`,`<circle r="21" fill="#fff6ea"/><g transform="scale(.8)">${face(-4)}</g>`),
+ ball('#8d7fd6','#ffd25e','#ffe3a0',`<g fill="#fff">${[[-24,-14],[22,-20],[-20,20],[24,16],[2,-28],[4,29]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.200"/>`).join('')}</g>`,`<path d="${[...Array(10)].map((_,i)=>{const q=i%2?13:24,t=i*Math.PI/5-Math.PI/2;return (i?'L':'M')+(q*Math.cos(t)).toFixed(1)+' '+(q*Math.sin(t)+1).toFixed(1)}).join('')}Z" fill="#ffd25e" stroke="#ffd25e" stroke-width="7" stroke-linejoin="round"/><g transform="scale(.62)">${face(0)}</g>`)];
+let S=[0,1].map(()=>({name:'',on:SLOTS.map(()=>0)})),winner=-1;
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S.length===2){S=o.S.map(t=>({name:String(t.name||'').slice(0,14),on:SLOTS.map((_,i)=>t.on[i]?1:0)}));winner=o.winner;if(o.N>=1&&o.N<=MAX)N=o.N|0}}catch(e){}
 
 /* 트리 그림 */
 const tier=(ty,tw,by,bw,n)=>{let d=`M${300-tw} ${ty}Q${300-tw-(bw-tw)*.38} ${ty+(by-ty)*.68} ${300-bw} ${by-8}`;const w=2*bw/n;
@@ -104,7 +112,7 @@ const gift=(x,y,w,h,c,rb)=>`<g class="gift${x>300?' r':''}" role="button" tabind
 const starPath=(()=>{let d='';for(let i=0;i<10;i++){const r=i%2?23:50,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+(300+r*Math.cos(a)).toFixed(1)+' '+(82+r*Math.sin(a)).toFixed(1)}return d+'Z'})();
 function tree(k){let b='',n=0;
  for(const [p,q,r] of WIRE)for(let i=0;i<=10;i++){const t=i/10,u=1-t,x=u*u*p[0]+2*u*t*q[0]+t*t*r[0],y=u*u*p[1]+2*u*t*q[1]+t*t*r[1];
-  if(SLOTS.every(s=>Math.hypot(s[0]-x,s[1]-y)>49))b+=bulb(x.toFixed(1),(y+5).toFixed(1),n++)}
+  b+=`<g data-hit="${SLOTS.map((s,j)=>Math.hypot(s[0]-x,s[1]-y)>49?'':j).filter(j=>j!=='')}">${bulb(x.toFixed(1),(y+5).toFixed(1),n++)}</g>`}
  let rays='';for(let i=0;i<9;i++){const a=-Math.PI/2+(i-4)*.52;rays+=`<path d="M${300+62*Math.cos(a)} ${82+62*Math.sin(a)}L${300+82*Math.cos(a)} ${82+82*Math.sin(a)}"/>`}
  return `<svg class="tree" viewBox="0 -8 600 768" role="group" aria-label="${k+1}번 트리">
  <circle cx="300" cy="385" r="322" fill="#fff" opacity=".11"/>
@@ -182,7 +190,7 @@ function letters(d,n){d.textContent='';d.setAttribute('aria-label',(n?n+"'s ":''
   a.forEach((c,i)=>{if(c===' '){el.append('\u00a0');return}const b=document.createElement('b'),t=(i-mid)/(mid||1);b.textContent=c;
    b.style.transform=big?`translateY(${(t*t*.16+(i%2?.03:-.03)).toFixed(3)}em) rotate(${(t*7).toFixed(1)}deg)`:`translateY(${i%2?.03:-.03}em)`;el.append(b)});row.append(el)}
  d.append(row)}
-const full=k=>S[k].on.every(Boolean);
+const count=k=>S[k].on.filter(Boolean).length,full=k=>count(k)>=N;
 function fit(k){const h=$('#s'+k+' h2'),inp=$('#n'+k),R=$('#ruler'),base=Math.min(innerHeight*.06,innerWidth*.032);
  const m=t=>{R.style.fontSize='100px';R.textContent=t;return R.offsetWidth/100};
  const nw=Math.max(m(S[k].name||'가나다'),1.6)+.2,fs=Math.min(base,h.clientWidth/(nw+m("'s Christmas Tree")+.1));
@@ -196,16 +204,23 @@ function draw(){
  if(winner<0)winner=full(0)?0:full(1)?1:-1;
  if(winner<0)hush();
  for(const k of[0,1]){const el=$('#s'+k);el.classList.toggle('lit',full(k));el.classList.toggle('win',winner===k);
-  el.querySelectorAll('.slot').forEach((g,i)=>{const o=!!S[k].on[i];g.classList.toggle('on',o);g.setAttribute('aria-pressed',o);g.setAttribute('aria-label',NAMES[i]+(o?' 빼기':' 달기'))});
-  const n=S[k].name.trim();if(el.dataset.n!==n){el.dataset.n=n;letters($('.done',el),n)}fit(k)}
+  el.querySelectorAll('.slot').forEach((g,i)=>{const o=!!S[k].on[i];g.parentNode.style.display=i<N?'':'none';g.classList.toggle('on',o);g.setAttribute('aria-pressed',o);g.setAttribute('aria-label',NAMES[i]+(o?' 빼기':' 달기'))});
+  el.querySelectorAll('[data-hit]').forEach(g=>{g.style.display=g.dataset.hit&&g.dataset.hit.split(',').some(j=>j<N)?'none':''});
+ const n=S[k].name.trim();if(el.dataset.n!==n){el.dataset.n=n;letters($('.done',el),n)}fit(k)}
+ $('#cnt').textContent=N;$('#less').disabled=N<=Math.max(1,count(0),count(1));$('#more').disabled=N>=MAX;
  aim();document.body.classList.toggle('spot',winner>=0);
- try{localStorage.setItem(KEY,JSON.stringify({S,winner}))}catch(e){}}
+ try{localStorage.setItem(KEY,JSON.stringify({S,winner,N}))}catch(e){}}
 for(const k of[0,1]){const inp=$('#n'+k);inp.value=S[k].name;inp.oninput=()=>{S[k].name=inp.value;draw()};inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)inp.blur()};
  const flip=g=>{const i=+g.dataset.i,w=winner;S[k].on[i]=S[k].on[i]?0:1;draw();if(winner>=0&&winner!==w){carol();shower(winner)}};
  $('#s'+k+' .tree').onclick=e=>{const g=e.target.closest('.slot');if(g)flip(g);const p=e.target.closest('.gift');if(p)unbox(p)};
  $('#s'+k).addEventListener('click',e=>{if(!e.target.closest('.slot,.gift,button,input'))frost(e.clientX,e.clientY,k)});
  $('#s'+k+' .tree').onkeydown=e=>{const g=e.target.closest('.slot');const p=e.target.closest('.gift');if((g||p)&&!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g?flip(g):unbox(p)}};
- $(`[data-reset="${k}"]`).onclick=()=>{if(winner===k)hush();S[k].on=[0,0,0,0,0];draw()}}
+ $(`[data-reset="${k}"]`).onclick=()=>{if(winner===k)hush();S[k].on=SLOTS.map(()=>0);draw()}}
+/* 자리 수: 두 트리 함께. 줄일 때 사라지는 자리의 오너먼트는 빈 자리로 옮김 */
+function seats(d){const w=winner,n=N+d;if(n<1||n>MAX||n<Math.max(count(0),count(1)))return;N=n;
+ for(const t of S)for(let i=N;i<MAX;i++)if(t.on[i]){t.on[i]=0;t.on[t.on.indexOf(0)]=1}
+ draw();if(winner>=0&&winner!==w){carol();shower(winner)}}
+$('#less').onclick=()=>seats(-1);$('#more').onclick=()=>seats(1);
 $('#fs').onclick=()=>{const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p)p.catch(()=>{})};
 /* 가운데 전구 줄 */
 function cord(){const H=innerHeight,n=Math.max(8,Math.round(H/58)),st=H/n;let d='M40 0',b='';
