@@ -153,8 +153,9 @@ const PAL=[
  {'#4d6fb3':'#f07fa6','#ffd25e':'#8f7fe0','#ffe3a0':'#d5ccff'},
  {'#2f7d54':'#d8434a','#e5383b':'#ffd25e','#ff9aa0':'#ffe3a0'},
  {'#e5484d':'#3fa56f','#e5383b':'#3fa56f','#ff9aa0':'#a5e0bd'},
- {'#8d7fd6':'#2fa3ad','#ffd25e':'#ffb0c6','#ffe3a0':'#ffd6e1'}];
-const paint=(k,i)=>k?ORN[i].replace(/#[0-9a-f]{6}\b/g,c=>PAL[i][c]||c):ORN[i];
+ {'#8d7fd6':'#2fa3ad','#ffd25e':'#c9d1de','#ffe3a0':'#e6ebf2'}];
+const SHINE='<path d="M0-23L-7.600-9.500-22.800-6.400-12.400 5 0 1Z" fill="#fff" opacity=".6"/><path d="M15-17q1 5 6 6-5 1-6 6-1-5-6-6 5-1 6-6Z" fill="#fff"/>';
+const paint=(k,i)=>{if(!k)return ORN[i];const o=ORN[i].replace(/#[0-9a-f]{6}\b/g,c=>PAL[i][c]||c);return i===9?o.replace('<g transform="scale(.62)">',SHINE+'<g transform="scale(.62)">'):o};
 const sky=k=>Array.from({length:60},(_,i)=>{const f=n=>{const v=Math.sin((i+1)*n+k*7.3)*43758.5;return v-Math.floor(v)},x=(f(12.9)*100).toFixed(1),y=(f(78.2)**1.3*100).toFixed(1),z=(1.5+f(3.7)*2.5).toFixed(1),d=(-f(5.1)*4).toFixed(1);
  return i<9?`<svg viewBox="-10 -10 20 20" width="${12+i%3*5}" style="left:${x}%;top:${y}%;animation-delay:${d}s"><path d="M0-10Q1.5-1.500 10 0 1.500 1.500 0 10-1.500 1.500-10 0-1.500-1.500 0-10Z" fill="${i%2?'#fff':'#ffe9a8'}"/></svg>`:`<i class="${i%2?'t':''}" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;opacity:${(.45+f(9.4)*.5).toFixed(2)};animation-delay:${d}s"></i>`}).join('');
 const house=(x,w,h,c,r)=>`<path d="M${x} 300V${300-h}H${x+w}V300Z" fill="${c}"/>${r?`<path d="M${x-8} ${300-h}L${x+w/2} ${262-h}L${x+w+8} ${300-h}Z" fill="#e9edff"/>`:`<path d="M${x-5} ${290-h}h${w+10}v12h-${w+10}z" fill="#e9edff"/>`}${[.2,.6].map(t=>`<rect x="${x+w*t}" y="${322-h}" width="${w*.2}" height="24" rx="4" fill="#ffd978"/>`).join('')}`;
